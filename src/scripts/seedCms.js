@@ -451,6 +451,30 @@ const seedMedicalPage = async () => {
           image: "",
           ctaLabel: "Book Doctor Appointment",
           ctaLink: "/site/apply?type=doctor-appointment&project=medical",
+          // Default auto-rotating banner slides for the PHCP hero slider.
+          slides: [
+            {
+              image: "",
+              heading: "Compassionate healthcare for every family",
+              subheading: "Qualified doctors, diagnostics and subsidised medicine — all under one roof.",
+              ctaLabel: "Book Doctor Appointment",
+              ctaLink: "/site/apply?type=doctor-appointment&project=medical",
+            },
+            {
+              image: "",
+              heading: "Meet our specialist doctors",
+              subheading: "Find the right physician and book a chamber visit in seconds.",
+              ctaLabel: "Our Doctors",
+              ctaLink: "/site/doctors",
+            },
+            {
+              image: "",
+              heading: "Verify a digital health card",
+              subheading: "Confirm a health card instantly with its QR / card number.",
+              ctaLabel: "Verify Health Card",
+              ctaLink: "/site/verify",
+            },
+          ],
         },
         seo: {
           title: "Primary Health Care Project | GBSKS",

@@ -291,6 +291,32 @@ export const postApplication = async (req, res) => {
   }
 };
 
+export const trackApplication = async (req, res) => {
+  try {
+    const q = req.query || {};
+    const phone = String(q.phone || "").trim();
+    const appointmentId = String(q.appointmentId || "").trim();
+    if (!phone && !appointmentId) return res.status(400).json({ success: false, message: "Enter a phone number or appointment ID." });
+    const filter = { projectKey: "medical", type: "doctor-appointment" };
+    if (appointmentId && /^[0-9a-fA-F]{24}$/.test(appointmentId)) filter._id = appointmentId; else if (phone) filter.phone = phone;
+    if (!filter._id && !filter.phone) return res.status(400).json({ success: false, message: "Enter a valid phone number or appointment ID." });
+    const a = await PublicApplication.findOne(filter).sort({ createdAt: -1 });
+    if (!a) return res.status(404).json({ success: false, message: "No appointment found for these details." });
+    // Derive a booking serial: position of this request among same doctor+date, ordered by creation.
+    let serial = null;
+    if (a.doctorId && a.preferredDate) {
+      const d = new Date(a.preferredDate); const start = new Date(d); start.setHours(0, 0, 0, 0);
+      const end = new Date(d); end.setHours(23, 59, 59, 999);
+      serial = 1 + await PublicApplication.countDocuments({ projectKey: "medical", type: "doctor-appointment", doctorId: a.doctorId, preferredDate: { $gte: start, $lte: end }, createdAt: { $lt: a.createdAt } });
+    }
+    return res.json({ success: true, item: {
+      id: a._id, name: a.name, phone: a.phone, status: a.status, doctorId: a.doctorId,
+      preferredDate: a.preferredDate, message: a.message, handledNote: a.handledNote,
+      serial, createdAt: a.createdAt, updatedAt: a.updatedAt,
+    }});
+  } catch (err) { return fail(res, err, "trackApplication"); }
+};
+
 const nextReceiptNo = async (branchId) => {
   const year = new Date().getFullYear();
   const key = `donation:${branchId || "global"}:${year}`;

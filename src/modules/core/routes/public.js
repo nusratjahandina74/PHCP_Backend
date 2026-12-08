@@ -29,6 +29,7 @@ router.get("/home", publicController.getHome);
 
 router.post("/contact", publicController.postContact);
 router.post("/applications", publicController.postApplication);
+router.get("/applications/track", publicController.trackApplication);
 router.post("/donations", publicController.postDonation);
 
 // Donor self-registration (only donors may self-register — project staff cannot).
